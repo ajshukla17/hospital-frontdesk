@@ -1,6 +1,14 @@
 const rawBase = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const cleanBase = rawBase.replace(/\/$/, '');
+const cleanBase = rawBase.trim().replace(/\/+$/, '');
 export const API_BASE = cleanBase.endsWith('/api/v1') ? cleanBase : `${cleanBase}/api/v1`;
+
+export function buildApiUrl(endpoint) {
+  if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
+    return endpoint;
+  }
+  const cleanEndpoint = endpoint.trim().replace(/^\/+/, '');
+  return `${API_BASE}/${cleanEndpoint}`;
+}
 
 export function getStoredTokens() {
   if (typeof window === 'undefined') return { accessToken: null, refreshToken: null };
@@ -34,9 +42,7 @@ export async function fetchApi(endpoint, options = {}) {
     headers['Authorization'] = `Bearer ${accessToken}`;
   }
 
-  const url = endpoint.startsWith('http')
-    ? endpoint
-    : `${API_BASE}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+  const url = buildApiUrl(endpoint);
 
   try {
     const res = await fetch(url, { ...options, headers });

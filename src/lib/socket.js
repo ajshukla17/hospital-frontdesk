@@ -3,7 +3,7 @@ import { getStoredTokens } from './api';
 import { getHospitalInfo } from './auth';
 
 const rawBase = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_URL || 'http://localhost:5000';
-export const SOCKET_URL = rawBase.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
+export const SOCKET_URL = rawBase.trim().replace(/\/+$/, '').replace(/\/api\/v1$/, '');
 
 let socketInstance = null;
 
